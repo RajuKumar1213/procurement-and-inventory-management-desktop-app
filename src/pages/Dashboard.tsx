@@ -1,0 +1,220 @@
+import React from "react";
+import {
+  Package,
+  Users,
+  ShoppingCart,
+  DollarSign,
+  TrendingUp,
+  Clock,
+} from "lucide-react";
+import { KPICard } from "../components/ui/KPICard";
+import { products } from "../data/products";
+import { vendors } from "../data/vendors";
+import { purchaseOrders } from "../data/purchaseOrders";
+import { Badge } from "../components/ui/Badge";
+
+export const Dashboard: React.FC = () => {
+  // Calculate KPIs
+  const lowStockItems = products.filter(
+    (p) => p.status === "low-stock" || p.status === "out-of-stock"
+  ).length;
+  const totalVendors = vendors.filter((v) => v.status === "active").length;
+  const openPOs = purchaseOrders.filter(
+    (po) => po.status === "pending" || po.status === "approved"
+  ).length;
+  const stockValue = products.reduce(
+    (sum, p) => sum + p.price * p.stockQuantity,
+    0
+  );
+
+  // Recent activity (dummy data)
+  const recentActivity = [
+    {
+      id: 1,
+      action: "New Purchase Order",
+      description: "PO-2024-010 created for Office Essentials Inc.",
+      time: "2 hours ago",
+      type: "po",
+    },
+    {
+      id: 2,
+      action: "Low Stock Alert",
+      description: "Safety Helmet stock below reorder level",
+      time: "3 hours ago",
+      type: "alert",
+    },
+    {
+      id: 3,
+      action: "Vendor Added",
+      description: "Reliable Chemical Supplies added to vendor list",
+      time: "5 hours ago",
+      type: "vendor",
+    },
+    {
+      id: 4,
+      action: "Stock Received",
+      description: "50 units of Laptop Computer received",
+      time: "1 day ago",
+      type: "stock",
+    },
+    {
+      id: 5,
+      action: "PO Approved",
+      description: "PO-2024-008 approved by manager",
+      time: "2 days ago",
+      type: "po",
+    },
+  ];
+
+  const getBadgeVariant = (type: string) => {
+    switch (type) {
+      case "po":
+        return "info";
+      case "alert":
+        return "warning";
+      case "vendor":
+        return "success";
+      case "stock":
+        return "success";
+      default:
+        return "default";
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+          Dashboard
+        </h1>
+        <p className="text-gray-600 dark:text-gray-400">
+          Welcome back! Here's what's happening with your inventory.
+        </p>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <KPICard
+          title="Low Stock Items"
+          value={lowStockItems}
+          icon={Package}
+          trend={{ value: 12, isPositive: false }}
+          iconColor="text-warning-600"
+        />
+        <KPICard
+          title="Active Vendors"
+          value={totalVendors}
+          icon={Users}
+          trend={{ value: 8, isPositive: true }}
+          iconColor="text-success-600"
+        />
+        <KPICard
+          title="Open Purchase Orders"
+          value={openPOs}
+          icon={ShoppingCart}
+          trend={{ value: 5, isPositive: true }}
+          iconColor="text-primary-600"
+        />
+        <KPICard
+          title="Total Stock Value"
+          value={`$${stockValue.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}`}
+          icon={DollarSign}
+          trend={{ value: 15, isPositive: true }}
+          iconColor="text-secondary-600"
+        />
+      </div>
+
+      {/* Quick Actions & Recent Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Quick Actions */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-soft border border-gray-200 dark:border-gray-700">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
+            <TrendingUp size={20} className="text-primary-600" />
+            Quick Actions
+          </h3>
+          <div className="space-y-3">
+            <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left">
+              <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                <ShoppingCart size={20} className="text-primary-600" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  Create Purchase Order
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  New PO for vendor
+                </p>
+              </div>
+            </button>
+            <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left">
+              <div className="w-10 h-10 rounded-lg bg-success-100 dark:bg-success-900/30 flex items-center justify-center">
+                <Package size={20} className="text-success-600" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  Add New Product
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Expand catalog
+                </p>
+              </div>
+            </button>
+            <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left">
+              <div className="w-10 h-10 rounded-lg bg-warning-100 dark:bg-warning-900/30 flex items-center justify-center">
+                <Users size={20} className="text-warning-600" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  Add Vendor
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Register new supplier
+                </p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* Recent Activity */}
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-6 shadow-soft border border-gray-200 dark:border-gray-700">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
+            <Clock size={20} className="text-primary-600" />
+            Recent Activity
+          </h3>
+          <div className="space-y-4">
+            {recentActivity.map((activity) => (
+              <div
+                key={activity.id}
+                className="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              >
+                <div className="w-2 h-2 mt-2 rounded-full bg-primary-500 flex-shrink-0"></div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {activity.action}
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {activity.description}
+                      </p>
+                    </div>
+                    <Badge variant={getBadgeVariant(activity.type)}>
+                      {activity.type}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                    {activity.time}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
